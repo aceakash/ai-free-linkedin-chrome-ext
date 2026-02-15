@@ -20,12 +20,12 @@ const AI_REGEX = new RegExp(AI_KEYWORDS.join('|'), 'i');
 const POST_SELECTOR = 'div.feed-shared-update-v2';
 const PROCESSED_ATTR = 'data-ai-free-processed';
 
-function hideAIPosts(root = document) {
-  const posts = root.querySelectorAll(POST_SELECTOR);
+function hideAIPosts() {
+  const posts = document.querySelectorAll(POST_SELECTOR);
   for (const post of posts) {
     if (post.hasAttribute(PROCESSED_ATTR)) continue;
     post.setAttribute(PROCESSED_ATTR, 'true');
-    if (AI_REGEX.test(post.innerText)) {
+    if (AI_REGEX.test(post.textContent)) {
       post.style.display = 'none';
     }
   }
@@ -33,5 +33,9 @@ function hideAIPosts(root = document) {
 
 hideAIPosts();
 
-const observer = new MutationObserver(() => hideAIPosts());
+let debounceTimer;
+const observer = new MutationObserver(() => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(hideAIPosts, 200);
+});
 observer.observe(document.body, { childList: true, subtree: true });
